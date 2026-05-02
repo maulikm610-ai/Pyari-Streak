@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pyari Streak ❤️</title>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --bg: #05070a;
+            --card: #111827;
+            --neon: #06b6d4;
+            --maulik: #8b5cf6;
+            --mansi: #ec4899;
+            --text-dim: #94a3b8;
+            --danger: #ef4444;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #ffffff;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .dashboard {
+            background: var(--card);
+            padding: 35px 25px;
+            border-radius: 35px;
+            text-align: center;
+            width: 100%;
+            max-width: 380px;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin: 0 0 10px 0;
+            color: var(--neon);
+            text-shadow: 0 0 10px var(--neon);
+            font-weight: 800;
+        }
+
+        .users { 
+            display: flex; 
+            justify-content: space-around; 
+            margin-bottom: 25px; 
+            font-weight: bold; 
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+        .u1 { color: var(--maulik); }
+        .u2 { color: var(--mansi); }
+
+        .streak-circle {
+            width: 200px;
+            height: 200px;
+            border: 5px solid var(--neon);
+            border-radius: 50%;
+            margin: 20px auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: inset 0 0 20px var(--neon), 0 0 20px var(--neon);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .streak-num { font-size: 5rem; font-weight: bold; line-height: 1; }
+        .heart { font-size: 2rem; margin-top: 5px; animation: beat 1.2s infinite; }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .best-score { 
+            color: var(--text-dim); 
+            background: rgba(255,255,255,0.05); 
+            padding: 12px; 
+            border-radius: 15px; 
+            margin-top: 15px;
+            font-size: 1.1rem;
+        }
+
+        .btn {
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+        }
+
+        .btn-break { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+        .btn-break:hover { background: var(--danger); color: white; }
+
+        .panel { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px dashed #334155; animation: slideUp 0.4s; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        input, select {
+            width: 90%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #000;
+            color: white;
+            text-align: center;
+        }
+
+        .settings-link { color: var(--text-dim); font-size: 0.8rem; margin-top: 20px; cursor: pointer; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard" id="mainCard">
+    <h1>Pyari Streak</h1>
+    <div class="users">
+        <span class="u1">MAULIK</span>
+        <span class="u2">MANSI</span>
+    </div>
+
+    <div class="streak-circle">
+        <div class="streak-num" id="curr">--</div>
+        <div class="heart">❤️</div>
+    </div>
+
+    <div class="best-score">Best Streak: <span id="best" style="color:var(--neon)">--</span> 💝</div>
+
+    <button class="btn btn-break" onclick="toggleArea('reset-area')">Break Streak 💔</button>
+
+    <!-- Reset Panel -->
+    <div id="reset-area" class="panel">
+        <p style="font-size: 0.8rem; color: var(--text-dim);">Enter both passwords to reset</p>
+        <input type="password" id="r_p1" placeholder="Maulik's Password">
+        <input type="password" id="r_p2" placeholder="Mansi's Password">
+        <button class="btn" style="background:var(--danger); color:white; margin-top:10px;" onclick="handleReset()">Confirm Reset</button>
+    </div>
+
+    <!-- Password Change Panel -->
+    <div id="settings-area" class="panel">
+        <h4 style="color:var(--neon); margin:0 0 10px 0; font-size:0.9rem;">UPDATE PASSWORD</h4>
+        <select id="userSel">
+            <option value="Maulik">Maulik</option>
+            <option value="Mansi">Mansi</option>
+        </select>
+        <input type="password" id="oldP" placeholder="Old Password">
+        <input type="password" id="newP" placeholder="New Password">
+        <button class="btn" style="background:var(--neon); color:black; margin-top:10px;" onclick="handlePassUpdate()">Update</button>
+    </div>
+
+    <div class="settings-link" onclick="toggleArea('settings-area')">⚙️ Account Settings</div>
+</div>
+
+<script>
+    const API = "https://script.google.com/macros/s/AKfycbyQvdGuB3NBeWlH1mAoJZgvZdWO7kgnVnlKtKBYUdZF1Ef1rbk42oB4ENvKtj7WYlM/exec";
+
+    async function load() {
+        try {
+            const res = await fetch(API);
+            const data = await res.json();
+            const start = new Date(data.startDate);
+            const today = new Date();
+            const diff = Math.floor((today - start) / 86400000);
+            
+            document.getElementById('curr').innerText = diff;
+            document.getElementById('best').innerText = data.bestStreak || 0;
+
+            // Morning Greeting Logic
+            const lastCheck = localStorage.getItem('lastCheckDate');
+            const todayStr = today.toDateString();
+
+            if (lastCheck !== todayStr) {
+                setTimeout(() => {
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                    alert(`Congratulations! Pyari Streak: ${diff} Days ❤️`);
+                    localStorage.setItem('lastCheckDate', todayStr);
+                }, 500);
+            }
+        } catch(e) { console.error("Error loading data", e); }
+    }
+
+    function toggleArea(id) {
+        const el = document.getElementById(id);
+        const isVisible = el.style.display === 'block';
+        document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+        el.style.display = isVisible ? 'none' : 'block';
+    }
+
+    async function handleReset() {
+        const pass1 = document.getElementById('r_p1').value;
+        const pass2 = document.getElementById('r_p2').value;
+        if(!pass1 || !pass2) return alert("Please enter both passwords");
+
+        const res = await fetch(API, {
+            method: 'POST',
+            body: JSON.stringify({ action: "reset_streak", pass1, pass2 })
+        });
+        const txt = await res.text();
+        if(txt === "Success") { alert("Streak reset! Fresh start. ❤️"); location.reload(); }
+        else { alert("Incorrect Passwords!"); }
+    }
+
+    async function handlePassUpdate() {
+        const user = document.getElementById('userSel').value;
+        const oldPass = document.getElementById('oldP').value;
+        const newPass = document.getElementById('newP').value;
+        if(!oldPass || !newPass) return alert("Fill all fields");
+
+        const res = await fetch(API, {
+            method: 'POST',
+            body: JSON.stringify({ action: "change_pass", user, oldPass, newPass })
+        });
+        const txt = await res.text();
+        if(txt === "Pass Updated") { alert("Password updated!"); toggleArea('settings-area'); }
+        else { alert("Old password incorrect!"); }
+    }
+
+    window.onload = load;
+</script>
+
+</body>
+</html>
